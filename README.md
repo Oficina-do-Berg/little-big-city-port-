@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🏙️ Little Big City — Native PC Port
+<h1><img src="docs/images/icon.png" width="44" height="44" align="absmiddle" alt="Little Big City" />&nbsp; Little Big City — Native PC Port</h1>
 
 **Unofficial Native Windows Port & Remaster Enhancement Layer**  
 *Built on Java 21 + LWJGL 3 (GLFW • OpenGL • OpenAL) — Zero Android Emulator Required*
