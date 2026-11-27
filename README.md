@@ -15,7 +15,7 @@
 
 ### 🌐 Select Your Language / Escolha seu Idioma / Elige tu Idioma
 
-[**🇧🇷 Português (Brasil)**](#-português-brasil) &nbsp;•&nbsp; [**🇺🇸 English**](#-english) &nbsp;•&nbsp; [**🇪🇸 Español**](#-español)
+[**🇺🇸 English**](#-english) &nbsp;•&nbsp; [**🇧🇷 Português (Brasil)**](#-português-brasil) &nbsp;•&nbsp; [**🇪🇸 Español**](#-español)
 
 </div>
 
@@ -45,79 +45,6 @@
   <p><em>Left: Real-time GPU <code>xBR + AA</code> HD Shader vs Original 2012 • Right: Seamless <code>PC SETTINGS</code> inside the Pause Menu</em></p>
 </div>
 
----
-
-# 🇧🇷 Português (Brasil)
-
-## Sobre o Projeto
-Este repositório contém um **Port Nativo não-oficial para PC (Windows)** do clássico jogo de construção de cidades **Little Big City** (versão Android `v4.0.8` HD `S800x480`), desenvolvido pela [Oficina do Berg](https://github.com/Oficina-do-Berg).
-
-Em vez de depender de emuladores pesados de Android, este projeto reimplementa em **Java 21 + LWJGL 3 (GLFW, OpenGL e OpenAL)** toda a camada de sistema, vídeo, áudio e controles, executando o motor original do jogo diretamente no Windows com altíssimo desempenho e dezenas de melhorias modernas exclusivas para PC.
-
-> [!IMPORTANT]
-> **Modelo Limpo (Traga Seu Próprio APK / *Bring Your Own APK*):**  
-> Este repositório **não distribui nenhum arquivo protegido por direitos autorais** (sem `.apk`, sprites, músicas ou binários da Gameloft). Para jogar, você fornece a sua própria cópia do arquivo **`Little Big City.apk` (`v4.0.8` — `800x480`)**, e o nosso instalador automático extrai os recursos localmente no seu computador na primeira abertura.
-
----
-
-## ✨ Funcionalidades e Melhorias Exclusivas de PC
-
-* 🎨 **Upscaler Gráfico HD em Tempo Real via GPU (`F4`):**
-  * **HD Remaster (`xBR 2×2 + AA`):** reconstrói diagonais, curvas, telhados, moedas e textos pixelados em tempo real (compatível tanto com texturas RGBA 32-bit quanto sprites indexados de 8-bit por paleta) mantendo 100% a arte cartoon original sem efeito borrado.
-  * Alterne ao vivo com **`F4`** (ou nas Configurações) entre *HD Remaster (xBR)*, *HD Nítido (AA)* e *Original (2012)*.
-* 🖥️ **Widescreen Adaptativo Real — Sem Esticar (`F10` / `F11`):**
-  * Expande o campo de visão real da cidade (**Hor+/Vert+**) mantendo pixels 1:1 perfeitamente quadrados em qualquer janela, monitor Full HD (`1920×1080`), Ultrawide ou `4K` — ou alterne para o modo `Clássico 5:3` a qualquer momento.
-* ⚡ **Alta Taxa de Quadros até 240 FPS (`F8` / `F9`):**
-  * Desbloqueia o limite móvel original de 25 FPS para **VSync Nativo do Monitor** (`60Hz / 75Hz / 120Hz / 144Hz / 240Hz`) ou **Modo Turbo 240 FPS**, compensando matematicamente a velocidade das nuvens e dos carros/pedestres nas ruas, com câmera sub-pixel inercial no Botão Direito e zoom suave de 50 níveis no Scroll.
-* 🏗️ **Mover em Lote Inteligente (`Tecla M` ou botão `LOTE`):**
-  * **Grade Isométrica 45° (`P`):** selecione retângulos e fileiras inteiras alinhadas exatamente aos pisos de 45° da cidade (sem cortar vizinhos na diagonal!).
-  * **Modo Pincel / Borracha (`P`):** passe o mouse para pintar ou apagar itens da seleção livremente; **1 clique** adiciona ou remove unidades individuais sem precisar segurar `Shift`.
-  * **Bloco Conectado (`V`) & Mesmo Tipo (`N`):** selecione um canteiro inteiro de plantações conectadas ou todos os itens iguais da tela/cidade com 1 clique (ruas ficam protegidas por padrão, com filtro ao vivo na tecla `F`).
-  * **Grade Inteligente (`G`):** organiza dezenas de plantações, árvores ou casas espalhadas em um **retângulo perfeito sem buracos** (ajuste colunas em `Q`/`E`, gire o eixo da rua em `R`), desviando automaticamente de árvores e obstáculos!
-* 🏘️ **Compra Contínua Inteligente + Conta-Gotas (`C` e `B`):**
-  * Compre várias casas, comércios, prédios comunitários e árvores **em sequência sem precisar reabrir a Loja** a cada unidade — avançando automaticamente pelos terrenos livres conectados à rua e memorizando o seu espaçamento!
-  * **Conta-Gotas (`Tecla B`):** aponte para qualquer construção já existente na sua cidade e aperte **`B`** para comprar outra igual na hora sem abrir o menu da Loja.
-* ⚙️ **Launcher Nativo 4K & Botão `CONFIG. PC` Dentro do Jogo:**
-  * Interface minimalista cartoon (10 idiomas de interface, vindo em Inglês por padrão, + troca **ao vivo** entre os **11 idiomas oficiais do jogo** sem reiniciar), acessível tanto ao abrir quanto dentro do menu de **Pause (`ESC` -> `CONFIG. PC`)**.
-* 🚀 **Assistentes Opcionais no HUD (`F5`, `F6`, `F7`) & 100% Offline:**
-  * **Auto Coleta (`AUTO`)** (coleta rendas, colhe plantações, puxa itens caídos no chão e reabastece comércios), **Energia Infinita (`INF ⚡`)** e **Auto Passar Tempo (`TEMPO >>`)** sem apodrecer colheitas — totalmente opcionais (podem ser ocultados para jogar no modo clássico puro).
-  * **100% Offline e Saves Locais:** servidores antigos desativados, Loja de pacotes funcionando offline instantaneamente e progresso salvo de forma limpa na pasta `./saves/`.
-
----
-
-## 🚀 Como Instalar e Jogar (Passo a Passo Super Fácil)
-
-### Pré-requisitos
-1. **Windows 10 ou Windows 11 (64-bit)**.
-2. **Java 21 (JDK 21)** — *não tem? Sem problema: o nosso assistente detecta e oferece instalar o Java 21 Oficial automaticamente com 1 clique!*
-3. Sua cópia do arquivo **`Little Big City.apk`** *(versão Android `v4.0.8` HD `S800x480` — pacote `com.gameloft.android.GAND.GloftLCEF`)*.
-
-### Passo a Passo (1 Clique)
-1. **Baixe este projeto:** clique em **`Code` -> `Download ZIP`** e extraia em uma pasta (ou rode `git clone`).
-2. *(Opcional)* Coloque o seu arquivo **`Little Big City.apk`** dentro da pasta do projeto — **ou deixe na pasta `Downloads` mesmo!**
-3. Dê dois cliques em **`Jogar Little Big City PC.bat`**:
-   * **Na 1ª vez:** se o `.apk` ainda não estiver na pasta, uma **janela padrão do Windows** vai abrir para você selecionar onde está o seu `Little Big City.apk`. O script valida o arquivo, extrai os recursos automaticamente, compila o motor nativo (~15 a 30 segundos apenas na primeira vez) e já abre o jogo!
-   * **Nas próximas vezes:** o jogo abre **instantaneamente (em menos de 0,1 segundo)**!
-
----
-
-## 🎮 Controles e Atalhos no PC
-
-| Comando | Ação |
-| :--- | :--- |
-| **Clique Esquerdo / Arrastar** | Interagir com menus, coletar, mover construções |
-| **Botão Direito (Segurar e Arrastar)** | Mover a câmera com fluidez inercial **sem clicar em prédios por engano** |
-| **Roda do Mouse (Scroll)** | Zoom suave na cidade / Rolagem rápida nos menus da Loja |
-| **`W` `A` `S` `D` ou Setas** | Movimentar a câmera pelo mapa |
-| **`M`** *(ou botão `LOTE`)* | Abrir / fechar o **Mover em Lote Inteligente** (`P` Pincel/Grade 45° • `V` Bloco • `N` Iguais • `F` Filtro • `G` Grade Inteligente • `Q`/`E` Colunas • `R` Eixo) |
-| **`B`** *(apontando para um prédio)* | **Conta-Gotas ("Comprar Igual"):** inicia compra do item sob o mouse sem abrir a Loja |
-| **`C`** *(durante uma compra)* | Alternar **Compra Contínua: ON** / **1 por vez** (`Espaço` coloca • `ESC` para) |
-| **`F4`** | Alternar qualidade gráfica: **HD Remaster (xBR)** -> **HD Nítido (AA)** -> **Original (2012)** |
-| **`F5` / `F6` / `F7`** | Alternar **Auto Coleta** / **Energia Infinita** / **Auto Passar Tempo** |
-| **`F8` / `F9`** | Alternar **Taxa de Quadros** (VSync / 240 FPS / 25 FPS) / **Contador de FPS na Tela** |
-| **`F10` / `F11` (`Alt+Enter`)** | Alternar **Widescreen Real vs 5:3** / **Tela Cheia** |
-
----
 ---
 
 # 🇺🇸 English
@@ -191,10 +118,83 @@ Instead of running inside a heavy Android emulator, this port provides a clean-r
 ---
 ---
 
+# 🇧🇷 Português (Brasil)
+
+## Sobre o Projeto
+Este repositório contém um **Port Nativo não-oficial para PC (Windows)** do clássico jogo de construção de cidades **Little Big City** (versão Android `v4.0.8` HD `S800x480`), desenvolvido pela [Oficina do Berg](https://github.com/Oficina-do-Berg).
+
+Em vez de depender de emuladores pesados de Android, este projeto reimplementa em **Java 21 + LWJGL 3 (GLFW, OpenGL e OpenAL)** toda a camada de sistema, vídeo, áudio e controles, executando o motor original do jogo diretamente no Windows com altíssimo desempenho e dezenas de melhorias modernas exclusivas para PC.
+
+> [!IMPORTANT]
+> **Modelo Limpo (Traga Seu Próprio APK / *Bring Your Own APK*):**  
+> Este repositório **não distribui nenhum arquivo protegido por direitos autorais** (sem `.apk`, sprites, músicas ou binários da Gameloft). Para jogar, você fornece a sua própria cópia do arquivo **`Little Big City.apk` (`v4.0.8` — `800x480`)**, e o nosso instalador automático extrai os recursos localmente no seu computador na primeira abertura.
+
+---
+
+## ✨ Funcionalidades e Melhorias Exclusivas de PC
+
+* 🎨 **Upscaler Gráfico HD em Tempo Real via GPU (`F4`):**
+  * **HD Remaster (`xBR 2×2 + AA`):** reconstrói diagonais, curvas, telhados, moedas e textos pixelados em tempo real (compatível tanto com texturas RGBA 32-bit quanto sprites indexados de 8-bit por paleta) mantendo 100% a arte cartoon original sem efeito borrado.
+  * Alterne ao vivo com **`F4`** (ou nas Configurações) entre *HD Remaster (xBR)*, *HD Nítido (AA)* e *Original (2012)*.
+* 🖥️ **Widescreen Adaptativo Real — Sem Esticar (`F10` / `F11`):**
+  * Expande o campo de visão real da cidade (**Hor+/Vert+**) mantendo pixels 1:1 perfeitamente quadrados em qualquer janela, monitor Full HD (`1920×1080`), Ultrawide ou `4K` — ou alterne para o modo `Clássico 5:3` a qualquer momento.
+* ⚡ **Alta Taxa de Quadros até 240 FPS (`F8` / `F9`):**
+  * Desbloqueia o limite móvel original de 25 FPS para **VSync Nativo do Monitor** (`60Hz / 75Hz / 120Hz / 144Hz / 240Hz`) ou **Modo Turbo 240 FPS**, compensando matematicamente a velocidade das nuvens e dos carros/pedestres nas ruas, com câmera sub-pixel inercial no Botão Direito e zoom suave de 50 níveis no Scroll.
+* 🏗️ **Mover em Lote Inteligente (`Tecla M` ou botão `LOTE`):**
+  * **Grade Isométrica 45° (`P`):** selecione retângulos e fileiras inteiras alinhadas exatamente aos pisos de 45° da cidade (sem cortar vizinhos na diagonal!).
+  * **Modo Pincel / Borracha (`P`):** passe o mouse para pintar ou apagar itens da seleção livremente; **1 clique** adiciona ou remove unidades individuais sem precisar segurar `Shift`.
+  * **Bloco Conectado (`V`) & Mesmo Tipo (`N`):** selecione um canteiro inteiro de plantações conectadas ou todos os itens iguais da tela/cidade com 1 clique (ruas ficam protegidas por padrão, com filtro ao vivo na tecla `F`).
+  * **Grade Inteligente (`G`):** organiza dezenas de plantações, árvores ou casas espalhadas em um **retângulo perfeito sem buracos** (ajuste colunas em `Q`/`E`, gire o eixo da rua em `R`), desviando automaticamente de árvores e obstáculos!
+* 🏘️ **Compra Contínua Inteligente + Conta-Gotas (`C` e `B`):**
+  * Compre várias casas, comércios, prédios comunitários e árvores **em sequência sem precisar reabrir a Loja** a cada unidade — avançando automaticamente pelos terrenos livres conectados à rua e memorizando o seu espaçamento!
+  * **Conta-Gotas (`Tecla B`):** aponte para qualquer construção já existente na sua cidade e aperte **`B`** para comprar outra igual na hora sem abrir o menu da Loja.
+* ⚙️ **Launcher Nativo 4K & Botão `CONFIG. PC` Dentro do Jogo:**
+  * Interface minimalista cartoon (10 idiomas de interface, vindo em Inglês por padrão, + troca **ao vivo** entre os **11 idiomas oficiais do jogo** sem reiniciar), acessível tanto ao abrir quanto dentro do menu de **Pause (`ESC` -> `CONFIG. PC`)**.
+* 🚀 **Assistentes Opcionais no HUD (`F5`, `F6`, `F7`) & 100% Offline:**
+  * **Auto Coleta (`AUTO`)** (coleta rendas, colhe plantações, puxa itens caídos no chão e reabastece comércios), **Energia Infinita (`INF ⚡`)** e **Auto Passar Tempo (`TEMPO >>`)** sem apodrecer colheitas — totalmente opcionais (podem ser ocultados para jogar no modo clássico puro).
+  * **100% Offline e Saves Locais:** servidores antigos desativados, Loja de pacotes funcionando offline instantaneamente e progresso salvo de forma limpa na pasta `./saves/`.
+
+---
+
+## 🚀 Como Instalar e Jogar (Passo a Passo Super Fácil)
+
+### Pré-requisitos
+1. **Windows 10 ou Windows 11 (64-bit)**.
+2. **Java 21 (JDK 21)** — *não tem? Sem problema: o nosso assistente detecta e oferece instalar o Java 21 Oficial automaticamente com 1 clique!*
+3. Sua cópia do arquivo **`Little Big City.apk`** *(versão Android `v4.0.8` HD `S800x480` — pacote `com.gameloft.android.GAND.GloftLCEF`)*.
+
+### Passo a Passo (1 Clique)
+1. **Baixe este projeto:** clique em **`Code` -> `Download ZIP`** e extraia em uma pasta (ou rode `git clone`).
+2. *(Opcional)* Coloque o seu arquivo **`Little Big City.apk`** dentro da pasta do projeto — **ou deixe na pasta `Downloads` mesmo!**
+3. Dê dois cliques em **`Jogar Little Big City PC.bat`** (ou `Play Little Big City PC.bat`):
+   * **Na 1ª vez:** se o `.apk` ainda não estiver na pasta, uma **janela padrão do Windows** vai abrir para você selecionar onde está o seu `Little Big City.apk`. O script valida o arquivo, extrai os recursos automaticamente, compila o motor nativo (~15 a 30 segundos apenas na primeira vez) e já abre o jogo!
+   * **Nas próximas vezes:** o jogo abre **instantaneamente (em menos de 0,1 segundo)**!
+
+---
+
+## 🎮 Controles e Atalhos no PC
+
+| Comando | Ação |
+| :--- | :--- |
+| **Clique Esquerdo / Arrastar** | Interagir com menus, coletar, mover construções |
+| **Botão Direito (Segurar e Arrastar)** | Mover a câmera com fluidez inercial **sem clicar em prédios por engano** |
+| **Roda do Mouse (Scroll)** | Zoom suave na cidade / Rolagem rápida nos menus da Loja |
+| **`W` `A` `S` `D` ou Setas** | Movimentar a câmera pelo mapa |
+| **`M`** *(ou botão `LOTE`)* | Abrir / fechar o **Mover em Lote Inteligente** (`P` Pincel/Grade 45° • `V` Bloco • `N` Iguais • `F` Filtro • `G` Grade Inteligente • `Q`/`E` Colunas • `R` Eixo) |
+| **`B`** *(apontando para um prédio)* | **Conta-Gotas ("Comprar Igual"):** inicia compra do item sob o mouse sem abrir a Loja |
+| **`C`** *(durante uma compra)* | Alternar **Compra Contínua: ON** / **1 por vez** (`Espaço` coloca • `ESC` para) |
+| **`F4`** | Alternar qualidade gráfica: **HD Remaster (xBR)** -> **HD Nítido (AA)** -> **Original (2012)** |
+| **`F5` / `F6` / `F7`** | Alternar **Auto Coleta** / **Energia Infinita** / **Auto Passar Tempo** |
+| **`F8` / `F9`** | Alternar **Taxa de Quadros** (VSync / 240 FPS / 25 FPS) / **Contador de FPS na Tela** |
+| **`F10` / `F11` (`Alt+Enter`)** | Alternar **Widescreen Real vs 5:3** / **Tela Cheia** |
+
+---
+---
+
 # 🇪🇸 Español
 
 ## Sobre el Proyecto
-Este repositorio contiene un **Port Nativo no oficial para PC (Windows)** del clássico juego de construcción de ciudades **Little Big City** (versión Android `v4.0.8` HD `S800x480`), desarrollado por [Oficina do Berg](https://github.com/Oficina-do-Berg).
+Este repositorio contiene un **Port Nativo no oficial para PC (Windows)** del clásico juego de construcción de ciudades **Little Big City** (versión Android `v4.0.8` HD `S800x480`), desarrollado por [Oficina do Berg](https://github.com/Oficina-do-Berg).
 
 En lugar de usar emuladores pesados de Android, este proyecto implementa en **Java 21 + LWJGL 3 (GLFW, OpenGL y OpenAL)** toda la capa gráfica, de audio y controles nativos de escritorio, ejecutando el núcleo original directamente en Windows con máxima fluidez y herramientas inteligentes exclusivas para PC.
 
@@ -257,8 +257,8 @@ flowchart LR
 
 ## ⚖️ Legal Notice / Aviso Legal
 
-* **PT:** Projeto de preservação e portabilidade feito por fãs, sem fins lucrativos e sem afiliação com a Gameloft SE. *Little Big City* e suas marcas pertencem aos seus respectivos proprietários. Nenhum código proprietário ou asset gráfico/sonoro do jogo original está incluído neste repositório.
 * **EN:** Non-commercial, fan-made preservation and interoperability port, not affiliated with or endorsed by Gameloft SE. *Little Big City* and all related trademarks are property of their respective owners. Zero proprietary binaries or game assets are hosted or distributed in this repository.
+* **PT:** Projeto de preservação e portabilidade feito por fãs, sem fins lucrativos e sem afiliação com a Gameloft SE. *Little Big City* e suas marcas pertencem aos seus respectivos proprietários. Nenhum código proprietário ou asset gráfico/sonoro do jogo original está incluído neste repositório.
 * **ES:** Proyecto no comercial hecho por fans con fines de preservación e interoperabilidad, sin afiliación con Gameloft SE. *Little Big City* y sus marcas pertenecen a sus respectivos propietarios. Este repositorio no aloja ni distribuye binarios ni recursos gráficos/sonoros originales.
 
 <div align="center">
