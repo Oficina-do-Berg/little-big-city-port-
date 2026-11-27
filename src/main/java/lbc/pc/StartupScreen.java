@@ -803,7 +803,9 @@ public final class StartupScreen {
     public static void onInGameKey(long win, int key, int action, int mods) {
         if (!inGameModalOpen || inGameCfg == null) return;
         if (action != GLFW.GLFW_PRESS && action != GLFW.GLFW_REPEAT) return;
-        if (action == GLFW.GLFW_PRESS && (key == GLFW.GLFW_KEY_F11 || (key == GLFW.GLFW_KEY_ENTER && (mods & GLFW.GLFW_MOD_ALT) != 0))) {
+        if (action == GLFW.GLFW_PRESS && (key == GLFW.GLFW_KEY_F11
+                || (key == GLFW.GLFW_KEY_ENTER && (mods & (GLFW.GLFW_MOD_ALT | GLFW.GLFW_MOD_SUPER)) != 0)
+                || (key == GLFW.GLFW_KEY_F && (mods & GLFW.GLFW_MOD_CONTROL) != 0 && (mods & GLFW.GLFW_MOD_SUPER) != 0))) {
             inGameCfg.displayMode = (inGameCfg.displayMode == 2) ? 0 : 2;
             applyWindowLive(inGameCfg, inGameWindowBridge);
             if (inGameOnViewportDirty != null) inGameOnViewportDirty.run();
@@ -1142,7 +1144,9 @@ public final class StartupScreen {
 
         GLFW.glfwSetKeyCallback(window, (win, key, scancode, action, mods) -> {
             if (action != GLFW.GLFW_PRESS && action != GLFW.GLFW_REPEAT) return;
-            if (action == GLFW.GLFW_PRESS && (key == GLFW.GLFW_KEY_F11 || (key == GLFW.GLFW_KEY_ENTER && (mods & GLFW.GLFW_MOD_ALT) != 0))) {
+            if (action == GLFW.GLFW_PRESS && (key == GLFW.GLFW_KEY_F11
+                || (key == GLFW.GLFW_KEY_ENTER && (mods & (GLFW.GLFW_MOD_ALT | GLFW.GLFW_MOD_SUPER)) != 0)
+                || (key == GLFW.GLFW_KEY_F && (mods & GLFW.GLFW_MOD_CONTROL) != 0 && (mods & GLFW.GLFW_MOD_SUPER) != 0))) {
                 cfg.displayMode = (cfg.displayMode == 2) ? 0 : 2;
                 applyWindowLive(cfg, windowBridge);
                 saveConfig(cfg);
@@ -2196,9 +2200,29 @@ public final class StartupScreen {
     }
 
     private static String resolveBestUiFont() {
-        String os = System.getProperty("os.name", "").toLowerCase();
-        if (os.contains("win")) return "Segoe UI";
-        if (os.contains("mac")) return "SF Pro Display";
+        try {
+            String[] installed = java.awt.GraphicsEnvironment
+                    .getLocalGraphicsEnvironment()
+                    .getAvailableFontFamilyNames();
+            java.util.Set<String> set = new java.util.HashSet<>();
+            for (String f : installed) {
+                set.add(f.toLowerCase(java.util.Locale.ROOT));
+            }
+            String[] candidates;
+            if (ProjectPaths.isWindows()) {
+                candidates = new String[]{"Segoe UI", "Calibri", "Arial"};
+            } else if (ProjectPaths.isMacOs()) {
+                candidates = new String[]{"SF Pro Display", "Avenir Next", "Helvetica Neue", "Helvetica"};
+            } else {
+                candidates = new String[]{"Ubuntu", "Inter", "Cantarell", "Noto Sans", "DejaVu Sans", "Liberation Sans"};
+            }
+            for (String c : candidates) {
+                if (set.contains(c.toLowerCase(java.util.Locale.ROOT))) {
+                    return c;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
         return "SansSerif";
     }
 
@@ -2276,6 +2300,7 @@ public final class StartupScreen {
     }
 
     private static double toDesignX(double winX) {
+        double fbX = RenderViewport.toFramebufferX(winX);
         int winW = RenderViewport.getWindowWidth();
         int winH = RenderViewport.getWindowHeight();
         double targetAspect = (double) DESIGN_W / (double) DESIGN_H;
@@ -2285,10 +2310,11 @@ public final class StartupScreen {
             vw = winH * targetAspect;
             vx = (winW - vw) * 0.5;
         }
-        return (winX - vx) * (DESIGN_W / vw);
+        return (fbX - vx) * (DESIGN_W / vw);
     }
 
     private static double toDesignY(double winY) {
+        double fbY = RenderViewport.toFramebufferY(winY);
         int winW = RenderViewport.getWindowWidth();
         int winH = RenderViewport.getWindowHeight();
         double targetAspect = (double) DESIGN_W / (double) DESIGN_H;
@@ -2298,12 +2324,12 @@ public final class StartupScreen {
             vh = winW / targetAspect;
             vy = (winH - vh) * 0.5;
         }
-        return (winY - vy) * (DESIGN_H / vh);
+        return (fbY - vy) * (DESIGN_H / vh);
     }
 
     private static BufferedImage loadGameIcon() {
         try {
-            Path p = ProjectPaths.RESOURCES_DIR.resolve("res").resolve("drawable-xhdpi").resolve("icon.png");
+            Path p = ProjectPaths.resolveResource(ProjectPaths.RESOURCES_DIR, "res/drawable-xhdpi/icon.png");
             if (Files.exists(p)) {
                 return ImageIO.read(p.toFile());
             }

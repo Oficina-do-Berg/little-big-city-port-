@@ -46,6 +46,9 @@ public final class Main {
         GLFW.glfwWindowHint(GLFW.GLFW_RESIZABLE, GLFW.GLFW_TRUE);
         GLFW.glfwWindowHint(GLFW.GLFW_CONTEXT_VERSION_MAJOR, 2);
         GLFW.glfwWindowHint(GLFW.GLFW_CONTEXT_VERSION_MINOR, 1);
+        if (ProjectPaths.isMacOs()) {
+            GLFW.glfwWindowHint(GLFW.GLFW_COCOA_RETINA_FRAMEBUFFER, GLFW.GLFW_TRUE);
+        }
 
         window = GLFW.glfwCreateWindow(windowedW, windowedH, "Little Big City (PC Port)", NULL, NULL);
         if (window == NULL) {
@@ -55,15 +58,17 @@ public final class Main {
 
         centerWindowOnMonitor();
         loadWindowIcon();
-
-        IntBuffer fbW = BufferUtils.createIntBuffer(1);
-        IntBuffer fbH = BufferUtils.createIntBuffer(1);
-        GLFW.glfwGetFramebufferSize(window, fbW, fbH);
-        RenderViewport.update(fbW.get(0), fbH.get(0));
+        syncWindowViewport();
 
         GLFW.glfwSetFramebufferSizeCallback(window, (win, width, height) -> {
             if (width > 0 && height > 0) {
-                RenderViewport.update(width, height);
+                syncWindowViewport();
+                viewportDirty = true;
+            }
+        });
+        GLFW.glfwSetWindowSizeCallback(window, (win, width, height) -> {
+            if (width > 0 && height > 0) {
+                syncWindowViewport();
                 viewportDirty = true;
             }
         });
@@ -243,7 +248,7 @@ public final class Main {
         System.setProperty("microedition.locale.simcountry", "BR");
         System.setProperty("microedition.locale.usercountry", "BR");
         System.setProperty("microedition.sensor.version", "1.0");
-        System.setProperty("microedition.device", "PC-Windows");
+        System.setProperty("microedition.device", ProjectPaths.platformTag());
         System.setProperty("microedition.device.version", "11");
         System.setProperty("HDIDFV", "PC_HDIDFV_0001");
         System.setProperty("AndroidID", "pc00000000000001");
@@ -258,7 +263,32 @@ public final class Main {
         System.setProperty("microedition.screen.virtual", "true");
     }
 
+    private static boolean isWaylandSession() {
+        try {
+            return GLFW.glfwGetPlatform() == GLFW.GLFW_PLATFORM_WAYLAND;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static void syncWindowViewport() {
+        IntBuffer fbW = BufferUtils.createIntBuffer(1);
+        IntBuffer fbH = BufferUtils.createIntBuffer(1);
+        IntBuffer winW = BufferUtils.createIntBuffer(1);
+        IntBuffer winH = BufferUtils.createIntBuffer(1);
+        GLFW.glfwGetFramebufferSize(window, fbW, fbH);
+        GLFW.glfwGetWindowSize(window, winW, winH);
+        if (fbW.get(0) > 0 && fbH.get(0) > 0) {
+            int sw = winW.get(0) > 0 ? winW.get(0) : fbW.get(0);
+            int sh = winH.get(0) > 0 ? winH.get(0) : fbH.get(0);
+            RenderViewport.updateSizes(fbW.get(0), fbH.get(0), sw, sh);
+        }
+    }
+
     private static void centerWindowOnMonitor() {
+        if (isWaylandSession()) {
+            return; // Wayland compositors position top-level windows themselves
+        }
         long monitor = GLFW.glfwGetPrimaryMonitor();
         if (monitor != NULL) {
             GLFWVidMode vid = GLFW.glfwGetVideoMode(monitor);
@@ -305,12 +335,7 @@ public final class Main {
             }
         }
 
-        IntBuffer fbW = BufferUtils.createIntBuffer(1);
-        IntBuffer fbH = BufferUtils.createIntBuffer(1);
-        GLFW.glfwGetFramebufferSize(window, fbW, fbH);
-        if (fbW.get(0) > 0 && fbH.get(0) > 0) {
-            RenderViewport.update(fbW.get(0), fbH.get(0));
-        }
+        syncWindowViewport();
         viewportDirty = true;
     }
 
@@ -322,20 +347,25 @@ public final class Main {
         if (vid == null) return;
 
         if (fullscreen) {
-            IntBuffer px = BufferUtils.createIntBuffer(1);
-            IntBuffer py = BufferUtils.createIntBuffer(1);
             IntBuffer pw = BufferUtils.createIntBuffer(1);
             IntBuffer ph = BufferUtils.createIntBuffer(1);
-            GLFW.glfwGetWindowPos(window, px, py);
             GLFW.glfwGetWindowSize(window, pw, ph);
-            windowedX = px.get(0);
-            windowedY = py.get(0);
-            windowedW = pw.get(0);
-            windowedH = ph.get(0);
+            if (pw.get(0) > 0 && ph.get(0) > 0) {
+                windowedW = pw.get(0);
+                windowedH = ph.get(0);
+            }
+            if (!isWaylandSession()) {
+                IntBuffer px = BufferUtils.createIntBuffer(1);
+                IntBuffer py = BufferUtils.createIntBuffer(1);
+                GLFW.glfwGetWindowPos(window, px, py);
+                windowedX = px.get(0);
+                windowedY = py.get(0);
+            }
             GLFW.glfwSetWindowMonitor(window, monitor, 0, 0, vid.width(), vid.height(), vid.refreshRate());
         } else {
             GLFW.glfwSetWindowMonitor(window, NULL, windowedX, windowedY, windowedW, windowedH, 0);
         }
+        syncWindowViewport();
         GLFW.glfwSwapInterval(
                 GameStateBridge.getFpsMode() == GameStateBridge.FPS_MODE_TURBO_240 ? 0 : 1
         );
@@ -349,7 +379,11 @@ public final class Main {
     }
 
     private static void loadWindowIcon() {
-        Path iconPath = ProjectPaths.RESOURCES_DIR.resolve("res").resolve("drawable-xhdpi").resolve("icon.png");
+        if (ProjectPaths.isMacOs() || isWaylandSession()) {
+            // macOS Cocoa and Wayland compositors do not support per-window titlebar icons via glfwSetWindowIcon
+            return;
+        }
+        Path iconPath = ProjectPaths.resolveResource(ProjectPaths.RESOURCES_DIR, "res/drawable-xhdpi/icon.png");
         if (!Files.exists(iconPath)) {
             return;
         }

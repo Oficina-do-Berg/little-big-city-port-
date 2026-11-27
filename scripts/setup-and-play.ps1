@@ -161,8 +161,9 @@ if (-not $resReady) {
 
 # 3. Build native distribution if needed
 $distJar = Join-Path $RootDir "build\install\little-big-city-pc\lib\lbc-core.jar"
+$winNatives = Get-ChildItem -Path (Join-Path $RootDir "build\install\little-big-city-pc\lib") -Filter "lwjgl-glfw-*-natives-windows*.jar" -ErrorAction SilentlyContinue
 $resMarker = Join-Path $RootDir "game-resources\assets\800x480\0"
-if ((-not (Test-Path $distJar)) -or (-not (Test-Path $resMarker))) {
+if ((-not (Test-Path $distJar)) -or (-not $winNatives) -or (-not (Test-Path $resMarker))) {
     Write-Host ""
     Write-Host "======================================================================" -ForegroundColor Cyan
     Write-Host " $msgBuilding" -ForegroundColor Yellow
@@ -188,6 +189,7 @@ if (-not (Test-Path $javaw)) {
 $cp = Join-Path $RootDir "build\install\little-big-city-pc\lib\*"
 Start-Process -FilePath $javaw -WorkingDirectory $RootDir -ArgumentList @(
     "-Dfile.encoding=UTF-8",
+    "-Djava.awt.headless=true",
     "-Xmx512m",
     "-Xverify:none",
     "-cp",

@@ -2,10 +2,12 @@
 
 <h1><img src="docs/images/icon.png" width="44" height="44" align="absmiddle" alt="Little Big City" />&nbsp; Little Big City — Native PC Port</h1>
 
-**Unofficial Native Windows Port & Remaster Enhancement Layer**  
+**Unofficial Native Desktop Port & Remaster Enhancement Layer (Windows • Linux • macOS)**  
 *Built on Java 21 + LWJGL 3 (GLFW • OpenGL • OpenAL) — Zero Android Emulator Required*
 
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20(64--bit)-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#)
+[![Windows](https://img.shields.io/badge/Windows-10%2F11%20(x64%20%26%20ARM64)-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#)
+[![Linux](https://img.shields.io/badge/Linux-x64%20%26%20ARM64%20(Steam%20Deck)-FCC624?style=for-the-badge&logo=linux&logoColor=black)](#)
+[![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon%20%26%20Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](#)
 [![Engine](https://img.shields.io/badge/Runtime-Java%2021%20%2B%20LWJGL%203-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](#)
 [![Graphics](https://img.shields.io/badge/Graphics-HD%20xBR%20%2B%20Widescreen-6366F1?style=for-the-badge)](#)
 [![FPS](https://img.shields.io/badge/Frame%20Rate-Native%20Hz%20%2F%20240%20FPS-16A34A?style=for-the-badge)](#)
@@ -50,9 +52,9 @@
 # 🇺🇸 English
 
 ## About the Project
-This repository hosts an unofficial **Native Windows PC Port & Remaster Layer** for the classic 2012 city-building game **Little Big City** (Android `v4.0.8` HD `S800x480`), crafted by [Oficina do Berg](https://github.com/Oficina-do-Berg).
+This repository hosts an unofficial **Native Desktop Port & Remaster Layer (Windows, Linux & macOS)** for the classic 2012 city-building game **Little Big City** (Android `v4.0.8` HD `S800x480`), crafted by [Oficina do Berg](https://github.com/Oficina-do-Berg).
 
-Instead of running inside a heavy Android emulator, this port provides a clean-room **Java 21 + LWJGL 3 (GLFW, OpenGL & OpenAL)** runtime and enhancement layer that executes the original game core natively on Windows with ultra-low latency and modern PC quality-of-life upgrades.
+Instead of running inside a heavy Android emulator, this port provides a clean-room **Java 21 + LWJGL 3 (GLFW, OpenGL & OpenAL)** runtime and enhancement layer that executes the original game core natively on **Windows (`x64`/`ARM64`), Linux (`x64`/`ARM64` & Steam Deck), and macOS (Apple Silicon `M1–M4` & Intel with Retina HiDPI)** with ultra-low latency and modern PC quality-of-life upgrades.
 
 > [!IMPORTANT]
 > **Clean-Room BYO-APK (*Bring Your Own APK*) Architecture:**  
@@ -83,19 +85,21 @@ Instead of running inside a heavy Android emulator, this port provides a clean-r
 
 ---
 
-## 🚀 Easy 1-Click Setup Guide
+## 🚀 Easy 1-Click Setup Guide (Windows • Linux • macOS)
 
 ### Requirements
-1. **Windows 10 or Windows 11 (64-bit)**.
-2. **Java 21 (JDK 21)** — *if not installed, the setup wizard will offer to install Official Eclipse Temurin JDK 21 automatically in 1 click via Windows `winget`!*
+1. **Windows 10/11**, **Linux** *(Ubuntu, Mint, Fedora, Debian, Arch, SteamOS / Steam Deck — `x64` or `ARM64`)*, or **macOS** *(Apple Silicon `M1–M4` or Intel)*.
+2. **Java 21 (JDK 21)** — *if not installed, the setup wizard automatically offers a 1-click official Eclipse Temurin JDK 21 install (via `winget` on Windows, or a portable zero-`sudo` download into `~/.jdks` on Linux/Steam Deck/macOS)!*
 3. Your own **`Little Big City.apk`** file *(Android `v4.0.8` HD `S800x480` — `com.gameloft.android.GAND.GloftLCEF`)*.
 
 ### Step-by-Step
-1. **Download this repository:** click **`Code` -> `Download ZIP`** and extract it anywhere (or `git clone`).
-2. *(Optional)* Drop your **`Little Big City.apk`** into the extracted project folder — **or just leave it in your `Downloads` folder!**
-3. Double-click **`Play Little Big City PC.bat`** (or `Jogar Little Big City PC.bat`):
-   * **First launch only:** if no `.apk` is in the folder yet, a **native Windows File Picker dialog** will open so you can simply click your `Little Big City.apk`. The wizard validates the APK, extracts game resources locally, builds the native engine (~15–30s once), and launches the game!
-   * **Every subsequent launch:** starts **instantly (< 0.1s)**!
+1. **Download this repository:** click **`Code` -> `Download ZIP`** and extract it anywhere (or run `git clone`).
+2. *(Optional)* Drop your **`Little Big City.apk`** into the project folder — **or just leave it in `Downloads`!**
+3. **Launch for your OS:**
+   * 🪟 **Windows:** Double-click **`Play Little Big City PC.bat`** (or `Jogar Little Big City PC.bat`).
+   * 🐧 **Linux / Steam Deck:** Run **`./play.sh`** in a terminal (or double-click `play.sh`).
+   * 🍎 **macOS (Apple Silicon & Intel):** Double-click **`Play Little Big City.command`** in Finder *(if macOS blocks a browser-downloaded ZIP on first run, Right-click -> `Open`, or run `bash play.sh` in Terminal)*.
+4. **First launch only:** if no `.apk` is in the folder yet, a **native OS File Picker dialog** opens so you can select your `Little Big City.apk`. The wizard validates the APK, extracts game assets locally, compiles the native engine (~15–30s once), and launches the game. **Every subsequent launch starts instantly (< 0.1s)!**
 
 ---
 
@@ -113,7 +117,7 @@ Instead of running inside a heavy Android emulator, this port provides a clean-r
 | **`F4`** | Cycle GPU Upscaler: **HD Remaster (xBR)** -> **HD Crisp (AA)** -> **Original (2012)** |
 | **`F5` / `F6` / `F7`** | Toggle **Auto-Collect** / **Infinite Energy** / **Continuous Time-Skip** |
 | **`F8` / `F9`** | Cycle **Frame Rate Mode** (Native VSync / 240 FPS / 25 FPS) / **FPS Counter** |
-| **`F10` / `F11` (`Alt+Enter`)** | Toggle **True Widescreen vs Classic 5:3** / **Fullscreen** |
+| **`F10` / `F11` (`Alt+Enter` / `Cmd+Enter`)** | Toggle **True Widescreen vs Classic 5:3** / **Fullscreen** |
 
 ---
 ---
@@ -121,9 +125,9 @@ Instead of running inside a heavy Android emulator, this port provides a clean-r
 # 🇧🇷 Português (Brasil)
 
 ## Sobre o Projeto
-Este repositório contém um **Port Nativo não-oficial para PC (Windows)** do clássico jogo de construção de cidades **Little Big City** (versão Android `v4.0.8` HD `S800x480`), desenvolvido pela [Oficina do Berg](https://github.com/Oficina-do-Berg).
+Este repositório contém um **Port Nativo não-oficial para Desktop (Windows, Linux e macOS)** do clássico jogo de construção de cidades **Little Big City** (versão Android `v4.0.8` HD `S800x480`), desenvolvido pela [Oficina do Berg](https://github.com/Oficina-do-Berg).
 
-Em vez de depender de emuladores pesados de Android, este projeto reimplementa em **Java 21 + LWJGL 3 (GLFW, OpenGL e OpenAL)** toda a camada de sistema, vídeo, áudio e controles, executando o motor original do jogo diretamente no Windows com altíssimo desempenho e dezenas de melhorias modernas exclusivas para PC.
+Em vez de depender de emuladores pesados de Android, este projeto reimplementa em **Java 21 + LWJGL 3 (GLFW, OpenGL e OpenAL)** toda a camada de sistema, vídeo, áudio e controles, executando o motor original do jogo diretamente no **Windows (`x64`/`ARM64`), Linux (`x64`/`ARM64` e Steam Deck) e macOS (Apple Silicon `M1–M4` e Intel com suporte Retina HiDPI)** com altíssimo desempenho e dezenas de melhorias modernas exclusivas para PC.
 
 > [!IMPORTANT]
 > **Modelo Limpo (Traga Seu Próprio APK / *Bring Your Own APK*):**  
@@ -156,19 +160,21 @@ Em vez de depender de emuladores pesados de Android, este projeto reimplementa e
 
 ---
 
-## 🚀 Como Instalar e Jogar (Passo a Passo Super Fácil)
+## 🚀 Como Instalar e Jogar (Windows • Linux • macOS)
 
 ### Pré-requisitos
-1. **Windows 10 ou Windows 11 (64-bit)**.
-2. **Java 21 (JDK 21)** — *não tem? Sem problema: o nosso assistente detecta e oferece instalar o Java 21 Oficial automaticamente com 1 clique!*
+1. **Windows 10/11**, **Linux** *(Ubuntu, Mint, Fedora, Debian, Arch, SteamOS / Steam Deck — `x64` ou `ARM64`)* ou **macOS** *(Apple Silicon `M1–M4` ou Intel)*.
+2. **Java 21 (JDK 21)** — *não tem? Sem problema: o nosso assistente detecta e oferece instalar o Java 21 Oficial automaticamente com 1 clique (via `winget` no Windows ou download portátil em `~/.jdks` sem precisar de `sudo` no Linux/Steam Deck/macOS)!*
 3. Sua cópia do arquivo **`Little Big City.apk`** *(versão Android `v4.0.8` HD `S800x480` — pacote `com.gameloft.android.GAND.GloftLCEF`)*.
 
 ### Passo a Passo (1 Clique)
 1. **Baixe este projeto:** clique em **`Code` -> `Download ZIP`** e extraia em uma pasta (ou rode `git clone`).
 2. *(Opcional)* Coloque o seu arquivo **`Little Big City.apk`** dentro da pasta do projeto — **ou deixe na pasta `Downloads` mesmo!**
-3. Dê dois cliques em **`Jogar Little Big City PC.bat`** (ou `Play Little Big City PC.bat`):
-   * **Na 1ª vez:** se o `.apk` ainda não estiver na pasta, uma **janela padrão do Windows** vai abrir para você selecionar onde está o seu `Little Big City.apk`. O script valida o arquivo, extrai os recursos automaticamente, compila o motor nativo (~15 a 30 segundos apenas na primeira vez) e já abre o jogo!
-   * **Nas próximas vezes:** o jogo abre **instantaneamente (em menos de 0,1 segundo)**!
+3. **Abra o inicializador do seu sistema:**
+   * 🪟 **Windows:** Dê dois cliques em **`Jogar Little Big City PC.bat`** (ou `Play Little Big City PC.bat`).
+   * 🐧 **Linux / Steam Deck:** Execute **`./play.sh`** no terminal (ou dê dois cliques em `play.sh`).
+   * 🍎 **macOS (Apple Silicon & Intel):** Dê dois cliques em **`Play Little Big City.command`** no Finder *(se o macOS exibir aviso por ter vindo de um ZIP do navegador, clique com o botão direito -> `Abrir`, ou rode `bash play.sh` no Terminal)*.
+4. **Apenas na 1ª abertura:** se o `.apk` ainda não estiver na pasta, uma **janela nativa do seu sistema** abrirá para você escolher onde está o `Little Big City.apk`. O assistente valida o arquivo, extrai os recursos localmente, compila o motor nativo (~15 a 30s uma única vez) e já abre o jogo. **Nas próximas vezes, abre instantaneamente (< 0,1s)!**
 
 ---
 
@@ -186,7 +192,7 @@ Em vez de depender de emuladores pesados de Android, este projeto reimplementa e
 | **`F4`** | Alternar qualidade gráfica: **HD Remaster (xBR)** -> **HD Nítido (AA)** -> **Original (2012)** |
 | **`F5` / `F6` / `F7`** | Alternar **Auto Coleta** / **Energia Infinita** / **Auto Passar Tempo** |
 | **`F8` / `F9`** | Alternar **Taxa de Quadros** (VSync / 240 FPS / 25 FPS) / **Contador de FPS na Tela** |
-| **`F10` / `F11` (`Alt+Enter`)** | Alternar **Widescreen Real vs 5:3** / **Tela Cheia** |
+| **`F10` / `F11` (`Alt+Enter` / `Cmd+Enter`)** | Alternar **Widescreen Real vs 5:3** / **Tela Cheia** |
 
 ---
 ---
@@ -194,9 +200,9 @@ Em vez de depender de emuladores pesados de Android, este projeto reimplementa e
 # 🇪🇸 Español
 
 ## Sobre el Proyecto
-Este repositorio contiene un **Port Nativo no oficial para PC (Windows)** del clásico juego de construcción de ciudades **Little Big City** (versión Android `v4.0.8` HD `S800x480`), desarrollado por [Oficina do Berg](https://github.com/Oficina-do-Berg).
+Este repositorio contiene un **Port Nativo no oficial para Escritorio (Windows, Linux y macOS)** del clásico juego de construcción de ciudades **Little Big City** (versión Android `v4.0.8` HD `S800x480`), desarrollado por [Oficina do Berg](https://github.com/Oficina-do-Berg).
 
-En lugar de usar emuladores pesados de Android, este proyecto implementa en **Java 21 + LWJGL 3 (GLFW, OpenGL y OpenAL)** toda la capa gráfica, de audio y controles nativos de escritorio, ejecutando el núcleo original directamente en Windows con máxima fluidez y herramientas inteligentes exclusivas para PC.
+En lugar de usar emuladores pesados de Android, este proyecto implementa en **Java 21 + LWJGL 3 (GLFW, OpenGL y OpenAL)** toda la capa gráfica, de audio y controles nativos de escritorio, ejecutando el núcleo original directamente en **Windows (`x64`/`ARM64`), Linux (`x64`/`ARM64` y Steam Deck) y macOS (Apple Silicon `M1–M4` e Intel con soporte Retina HiDPI)** con máxima fluidez y herramientas inteligentes exclusivas para PC.
 
 > [!IMPORTANT]
 > **Arquitectura Limpia (*Trae Tu Propio APK / Bring Your Own APK*):**  
@@ -225,19 +231,21 @@ En lugar de usar emuladores pesados de Android, este proyecto implementa en **Ja
 
 ---
 
-## 🚀 Instalación Paso a Paso (En 1 Clic)
+## 🚀 Instalación Paso a Paso (Windows • Linux • macOS)
 
 ### Requisitos
-1. **Windows 10 o Windows 11 (64-bit)**.
-2. **Java 21 (JDK 21)** — *si no lo tienes instalado, el asistente te ofrecerá instalar Java 21 Oficial automáticamente con 1 clic mediante `winget`.*
+1. **Windows 10/11**, **Linux** *(Ubuntu, Mint, Fedora, Debian, Arch, SteamOS / Steam Deck — `x64` o `ARM64`)* o **macOS** *(Apple Silicon `M1–M4` o Intel)*.
+2. **Java 21 (JDK 21)** — *si no lo tienes instalado, el asistente ofrecerá instalar Java 21 Oficial automáticamente en 1 clic (`winget` en Windows o descarga portátil en `~/.jdks` sin `sudo` en Linux/Steam Deck/macOS).*
 3. Tu archivo **`Little Big City.apk`** *(Android `v4.0.8` HD `S800x480` — `com.gameloft.android.GAND.GloftLCEF`)*.
 
 ### Pasos
 1. **Descarga este repositorio:** haz clic en **`Code` -> `Download ZIP`** y descomprímelo en una carpeta (o usa `git clone`).
-2. *(Opcional)* Copia tu **`Little Big City.apk`** en la carpeta del proyecto — **¡o déjalo en tu carpeta de `Descargas`!**
-3. Haz doble clic en **`Play Little Big City PC.bat`** (o `Jogar Little Big City PC.bat`):
-   * **Solo la 1ª vez:** si el `.apk` no está en la carpeta, se abrirá una **ventana de selección de archivos de Windows** para que elijas tu `Little Big City.apk`. El asistente validará el archivo, extraerá los recursos, compilará el motor nativo (~15–30 segundos) e iniciará el juego automáticamente.
-   * **Siguientes veces:** ¡el juego abrirá **al instante (< 0,1 s)**!
+2. *(Opcional)* Copia tu **`Little Big City.apk`** en la carpeta del proyecto — **¡o déjalo en `Descargas`!**
+3. **Inicia según tu sistema operativo:**
+   * 🪟 **Windows:** Haz doble clic en **`Play Little Big City PC.bat`** (o `Jogar Little Big City PC.bat`).
+   * 🐧 **Linux / Steam Deck:** Ejecuta **`./play.sh`** en la terminal (o haz doble clic en `play.sh`).
+   * 🍎 **macOS (Apple Silicon e Intel):** Haz doble clic en **`Play Little Big City.command`** en Finder *(si macOS muestra un aviso al abrir desde un ZIP descargado, haz clic derecho -> `Abrir`, o ejecuta `bash play.sh` en Terminal)*.
+4. **Solo la 1ª vez:** si el `.apk` no está en la carpeta, se abrirá un **selector de archivos nativo de tu sistema** para elegir tu `Little Big City.apk`. El asistente validará el archivo, extraerá los recursos, compilará el motor nativo (~15–30 s) e iniciará el juego. **¡Las siguientes veces abrirá al instante (< 0,1 s)!**
 
 ---
 
@@ -248,7 +256,7 @@ flowchart LR
     APK["User's Little Big City.apk<br/>(Local only • Git-ignored)"] -->|extractApk| RES["game-resources/<br/>Sprites, Audio & Locales"]
     APK -->|extractApk| DEX["tools/classes.dex"]
     DEX -->|dex2jar + ProGuard fix| CORE["libs/lbc-core.jar<br/>(Core S800x480 bytecode)"]
-    SRC["src/main/java/<br/>Native PC Layer, GLES20 xBR,<br/>Launcher, Multi-Move & Smart-Buy"] -->|Gradle Java 21 + LWJGL 3.3.4| DIST["Native Windows Runtime<br/>(OpenGL + OpenAL + GLFW)"]
+    SRC["src/main/java/<br/>Native PC Layer, GLES20 xBR,<br/>Launcher, Multi-Move & Smart-Buy"] -->|Gradle Java 21 + LWJGL 3.3.4| DIST["Native Desktop Runtime<br/>Windows • Linux • macOS<br/>(OpenGL + OpenAL + GLFW)"]
     CORE --> DIST
     RES --> DIST
 ```

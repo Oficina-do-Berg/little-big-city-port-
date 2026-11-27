@@ -20,8 +20,7 @@ public final class b {
         if (entryPath == null || entryPath.isEmpty()) {
             return 0L;
         }
-        String clean = entryPath.startsWith("/") ? entryPath.substring(1) : entryPath;
-        Path target = ProjectPaths.RESOURCES_DIR.resolve(clean);
+        Path target = ProjectPaths.resolveResource(ProjectPaths.RESOURCES_DIR, entryPath);
         try {
             if (Files.isRegularFile(target)) {
                 return Files.size(target);

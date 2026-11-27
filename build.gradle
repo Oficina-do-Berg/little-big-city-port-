@@ -16,9 +16,18 @@ repositories {
     mavenCentral()
 }
 
+def hostOsName = System.getProperty('os.name', '').toLowerCase(Locale.ROOT)
+def hostOsArch = System.getProperty('os.arch', '').toLowerCase(Locale.ROOT)
+def hostIsArm64 = hostOsArch == 'aarch64' || hostOsArch == 'arm64'
+def hostIsMac = hostOsName.contains('mac') || hostOsName.contains('darwin')
+def detectedLwjglNatives =
+    hostOsName.contains('win') ? (hostIsArm64 ? 'natives-windows-arm64' : 'natives-windows') :
+    hostIsMac ? (hostIsArm64 ? 'natives-macos-arm64' : 'natives-macos') :
+    (hostIsArm64 ? 'natives-linux-arm64' : 'natives-linux')
+
 ext {
     lwjglVersion = '3.3.4'
-    lwjglNatives = 'natives-windows'
+    lwjglNatives = detectedLwjglNatives
 }
 
 configurations {
@@ -205,13 +214,19 @@ dependencies {
     runtimeOnly "org.lwjgl:lwjgl-stb::${lwjglNatives}"
 }
 
+def defaultJvmFlags = [
+    '-Dfile.encoding=UTF-8',
+    '-Djava.awt.headless=true',
+    '-Xmx512m',
+    '-Xverify:none'
+]
+if (hostIsMac) {
+    defaultJvmFlags.add(0, '-XstartOnFirstThread')
+}
+
 application {
     mainClass = 'lbc.pc.Main'
-    applicationDefaultJvmArgs = [
-        '-Dfile.encoding=UTF-8',
-        '-Xmx512m',
-        '-Xverify:none'
-    ]
+    applicationDefaultJvmArgs = defaultJvmFlags
 }
 
 tasks.named('installDist') {
@@ -221,7 +236,7 @@ tasks.named('installDist') {
 tasks.named('run', JavaExec) {
     dependsOn extractApk
     workingDir = projectDir
-    jvmArgs '-Xverify:none'
+    jvmArgs defaultJvmFlags
     System.properties.each { k, v ->
         if (k.toString().startsWith('lbc.')) {
             systemProperty(k.toString(), v.toString())

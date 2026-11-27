@@ -26,7 +26,7 @@ public class a {
     }
 
     public static String b() {
-        Path eventsJson = ProjectPaths.ASSETS_DIR.resolve("800x480").resolve("events.json");
+        Path eventsJson = ProjectPaths.resolveResource(ProjectPaths.ASSETS_DIR, "800x480/events.json");
         if (Files.exists(eventsJson)) {
             try {
                 return Files.readString(eventsJson, StandardCharsets.UTF_8);

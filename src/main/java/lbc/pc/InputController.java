@@ -101,7 +101,7 @@ public final class InputController {
             int gy = RenderViewport.toGameY(lastMouseWinY);
 
             if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
-                boolean shiftOrCtrl = (mods & (GLFW.GLFW_MOD_SHIFT | GLFW.GLFW_MOD_CONTROL)) != 0;
+                boolean shiftOrCtrl = (mods & (GLFW.GLFW_MOD_SHIFT | GLFW.GLFW_MOD_CONTROL | GLFW.GLFW_MOD_SUPER)) != 0;
                 if (action == GLFW.GLFW_PRESS) {
                     inertiaVelX = 0.0;
                     inertiaVelY = 0.0;
@@ -201,7 +201,9 @@ public final class InputController {
                     windowActions.onToggleStretch();
                     return;
                 }
-                if (key == GLFW.GLFW_KEY_F11 || (key == GLFW.GLFW_KEY_ENTER && (mods & GLFW.GLFW_MOD_ALT) != 0)) {
+                if (key == GLFW.GLFW_KEY_F11
+                        || (key == GLFW.GLFW_KEY_ENTER && (mods & (GLFW.GLFW_MOD_ALT | GLFW.GLFW_MOD_SUPER)) != 0)
+                        || (key == GLFW.GLFW_KEY_F && (mods & GLFW.GLFW_MOD_CONTROL) != 0 && (mods & GLFW.GLFW_MOD_SUPER) != 0)) {
                     windowActions.onToggleFullscreen();
                     return;
                 }
@@ -324,8 +326,8 @@ public final class InputController {
             if (rightButtonDown) {
                 double sx = Math.max(0.1, RenderViewport.getScaleX());
                 double sy = Math.max(0.1, RenderViewport.getScaleY());
-                double logDx = rWinDx / sx;
-                double logDy = rWinDy / sy;
+                double logDx = RenderViewport.toFramebufferX(rWinDx) / sx;
+                double logDy = RenderViewport.toFramebufferY(rWinDy) / sy;
                 if (Math.abs(logDx) > 0.0001 || Math.abs(logDy) > 0.0001) {
                     GameStateBridge.panCityCameraSmooth(logDx, logDy);
                 }

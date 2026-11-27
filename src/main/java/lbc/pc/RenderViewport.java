@@ -11,6 +11,10 @@ public final class RenderViewport {
 
     private static int windowWidth = 1280;
     private static int windowHeight = 720;
+    private static int screenWidth = 1280;
+    private static int screenHeight = 720;
+    private static double dpiScaleX = 1.0;
+    private static double dpiScaleY = 1.0;
     private static boolean adaptiveWidescreen = true; // true = Hor+/Vert+ zero-stretch full window; false = fixed 800x480
 
     private static int viewX = 0;
@@ -23,9 +27,21 @@ public final class RenderViewport {
     private RenderViewport() {
     }
 
-    public static synchronized void update(int winW, int winH) {
-        windowWidth = Math.max(1, winW);
-        windowHeight = Math.max(1, winH);
+    public static synchronized void update(int fbW, int fbH) {
+        updateSizes(fbW, fbH, fbW, fbH);
+    }
+
+    /**
+     * Updates both physical OpenGL framebuffer pixel dimensions and logical window screen coordinates
+     * so macOS Retina (2x) and Linux Wayland HiDPI displays render at full native pixels with exact 1:1 mouse hitboxes.
+     */
+    public static synchronized void updateSizes(int fbW, int fbH, int winScreenW, int winScreenH) {
+        windowWidth = Math.max(1, fbW);
+        windowHeight = Math.max(1, fbH);
+        screenWidth = Math.max(1, winScreenW);
+        screenHeight = Math.max(1, winScreenH);
+        dpiScaleX = (double) windowWidth / (double) screenWidth;
+        dpiScaleY = (double) windowHeight / (double) screenHeight;
         recompute();
     }
 
@@ -131,15 +147,25 @@ public final class RenderViewport {
         return scaleY;
     }
 
+    public static double toFramebufferX(double mouseWinX) {
+        return mouseWinX * dpiScaleX;
+    }
+
+    public static double toFramebufferY(double mouseWinY) {
+        return mouseWinY * dpiScaleY;
+    }
+
     public static int toGameX(double mouseX) {
-        double gx = (mouseX - viewX) / scaleX;
+        double fbX = mouseX * dpiScaleX;
+        double gx = (fbX - viewX) / scaleX;
         if (gx < 0) gx = 0;
         if (gx >= logicalWidth) gx = logicalWidth - 1;
         return (int) Math.round(gx);
     }
 
     public static int toGameY(double mouseY) {
-        double gy = (mouseY - viewY) / scaleY;
+        double fbY = mouseY * dpiScaleY;
+        double gy = (fbY - viewY) / scaleY;
         if (gy < 0) gy = 0;
         if (gy >= logicalHeight) gy = logicalHeight - 1;
         return (int) Math.round(gy);

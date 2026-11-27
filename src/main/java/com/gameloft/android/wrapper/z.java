@@ -66,7 +66,7 @@ public final class z {
         JAD_PROPS.put("GAME-PLATFORM", "android");
         JAD_PROPS.put("URL-SUPPORT", "0");
 
-        Path contentBin = ProjectPaths.RAW_DIR.resolve("content.bin");
+        Path contentBin = ProjectPaths.resolveResource(ProjectPaths.RAW_DIR, "content.bin");
         if (!Files.exists(contentBin)) {
             return;
         }
@@ -111,7 +111,7 @@ public final class z {
     }
 
     public static String readRawText(String fileName, String fallback) {
-        Path p = ProjectPaths.RAW_DIR.resolve(fileName);
+        Path p = ProjectPaths.resolveResource(ProjectPaths.RAW_DIR, fileName);
         if (Files.exists(p)) {
             try {
                 return Files.readString(p, StandardCharsets.UTF_8).trim();
@@ -125,11 +125,14 @@ public final class z {
         if (path == null || path.isEmpty()) {
             return null;
         }
-        String clean = path.startsWith("/") ? path.substring(1) : path;
+        String clean = path.replace('\\', '/');
+        while (clean.startsWith("/")) {
+            clean = clean.substring(1);
+        }
         Path[] candidates = new Path[]{
-                ProjectPaths.ASSETS_DIR.resolve("800x480").resolve(clean),
-                ProjectPaths.ASSETS_DIR.resolve(clean),
-                ProjectPaths.RESOURCES_DIR.resolve(clean)
+                ProjectPaths.resolveResource(ProjectPaths.ASSETS_DIR.resolve("800x480"), clean),
+                ProjectPaths.resolveResource(ProjectPaths.ASSETS_DIR, clean),
+                ProjectPaths.resolveResource(ProjectPaths.RESOURCES_DIR, clean)
         };
         for (Path candidate : candidates) {
             if (Files.isRegularFile(candidate)) {
@@ -198,7 +201,7 @@ public final class z {
     }
 
     public static String getDeviceName() {
-        return "PC-Windows";
+        return ProjectPaths.platformTag();
     }
 
     public static String getPackageName() {
