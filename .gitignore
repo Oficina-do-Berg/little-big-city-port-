@@ -1,0 +1,25 @@
+# Copyrighted game packages & extracted game resources (Bring Your Own APK!)
+*.apk
+*.xapk
+/game-resources/
+/libs/
+/tools/
+
+# Player personal city saves & launcher preferences
+/saves/
+
+# Gradle & Java build outputs
+/.gradle/
+/build/
+/out/
+
+# Logs & crash dumps
+*.log
+hs_err_pid*
+
+# IDEs & OS metadata
+/.idea/
+*.iml
+/.vscode/
+.DS_Store
+Thumbs.db

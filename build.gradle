@@ -1,0 +1,234 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'com.lbc.pc'
+version = '1.0.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    lwjglVersion = '3.3.4'
+    lwjglNatives = 'natives-windows'
+}
+
+configurations {
+    dexTools
+    decompilerTools
+}
+
+/**
+ * Locates the user-supplied Little Big City APK (v4.0.8 S800x480):
+ *  1) -PlbcApk="path/to/file.apk" property, OR
+ *  2) "Little Big City.apk" in project root, OR
+ *  3) Any *.apk in project root containing classes.dex + assets/800x480/
+ */
+def resolveSourceApk = { ->
+    if (project.hasProperty('lbcApk')) {
+        def custom = file(project.property('lbcApk').toString())
+        if (custom.isFile()) return custom
+    }
+    def canonical = file('Little Big City.apk')
+    if (canonical.isFile()) return canonical
+
+    def candidates = projectDir.listFiles({ File f ->
+        f.isFile() && f.name.toLowerCase().endsWith('.apk')
+    } as FileFilter)
+    if (candidates != null) {
+        for (File cand : candidates) {
+            try {
+                new java.util.zip.ZipFile(cand).withCloseable { z ->
+                    if (z.getEntry('classes.dex') != null && z.getEntry('assets/800x480/0') != null) {
+                        return cand
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        if (candidates.length > 0) return candidates[0]
+    }
+    return null
+}
+
+def extractApk = tasks.register('extractApk') {
+    description = 'Automatically extracts classes.dex and game-resources/ from the user-provided Little Big City APK'
+    def dexOut = file('tools/classes.dex')
+    def markerAsset = file('game-resources/assets/800x480/0')
+    def markerIcon = file('game-resources/res/drawable-xhdpi/icon.png')
+
+    onlyIf {
+        !dexOut.isFile() || !markerAsset.isFile() || !markerIcon.isFile()
+    }
+
+    doLast {
+        File apkFile = resolveSourceApk()
+        if (apkFile == null || !apkFile.isFile()) {
+            throw new GradleException(
+                '\n=========================================================================\n' +
+                ' [PT] APK nao encontrado! Coloque o arquivo "Little Big City.apk" (v4.0.8\n' +
+                '      800x480) na pasta raiz do projeto e tente novamente.\n' +
+                ' [EN] APK not found! Place your "Little Big City.apk" (v4.0.8 800x480)\n' +
+                '      in the project root folder and try again.\n' +
+                ' [ES] APK no encontrado! Coloca tu archivo "Little Big City.apk" (v4.0.8\n' +
+                '      800x480) en la carpeta raiz del proyecto e intentalo de nuevo.\n' +
+                '========================================================================='
+            )
+        }
+
+        println "[LBC-PC] Extracting game assets & bytecode from: ${apkFile.name}"
+        dexOut.parentFile.mkdirs()
+        def resRoot = file('game-resources')
+        resRoot.mkdirs()
+
+        boolean foundDex = false
+        boolean found800x480 = false
+
+        new java.util.zip.ZipFile(apkFile).withCloseable { zip ->
+            zip.entries().each { entry ->
+                if (entry.isDirectory()) return
+                def name = entry.name
+                if (name == 'classes.dex') {
+                    foundDex = true
+                    dexOut.withOutputStream { out -> out << zip.getInputStream(entry) }
+                } else if (name.startsWith('assets/') || name.startsWith('res/')) {
+                    if (name == 'assets/800x480/0') found800x480 = true
+                    def target = new File(resRoot, name)
+                    target.parentFile.mkdirs()
+                    target.withOutputStream { out -> out << zip.getInputStream(entry) }
+                }
+            }
+        }
+
+        if (!foundDex || !found800x480) {
+            throw new GradleException(
+                "\n[LBC-PC] Invalid APK '${apkFile.name}': expected Little Big City Android v4.0.8 (S800x480) containing classes.dex and assets/800x480/."
+            )
+        }
+        println "[LBC-PC] APK extraction complete!"
+    }
+}
+
+def dexToFullJar = tasks.register('dexToFullJar', JavaExec) {
+    description = 'Converts tools/classes.dex into tools/full-apk.jar'
+    dependsOn extractApk
+    classpath = configurations.dexTools
+    mainClass = 'com.googlecode.dex2jar.tools.Dex2jarCmd'
+    args = [
+        '--force',
+        '-o', file('tools/full-apk.jar').absolutePath,
+        file('tools/classes.dex').absolutePath
+    ]
+    inputs.file('tools/classes.dex')
+    outputs.file('tools/full-apk.jar')
+}
+
+def extractCoreJar = tasks.register('extractCoreJar') {
+    description = 'Extracts only S800x480 core game bytecode into libs/lbc-core.jar (Java 5 v49 verifier mode)'
+    dependsOn dexToFullJar
+    def outJar = file('libs/lbc-core.jar')
+    inputs.file(file('tools/full-apk.jar'))
+    outputs.file(outJar)
+    doLast {
+        outJar.parentFile.mkdirs()
+        new java.util.zip.ZipFile(file('tools/full-apk.jar')).withCloseable { zin ->
+            new java.util.zip.ZipOutputStream(new FileOutputStream(outJar)).withCloseable { zout ->
+                zin.entries().each { entry ->
+                    def name = entry.name
+                    if (!entry.isDirectory() && (name.startsWith('com/gameloft/android/GAND/GloftLCEF/S800x480/') || name.startsWith('javax/microedition/b/a/')) && name.endsWith('.class')) {
+                        byte[] bytes = zin.getInputStream(entry).bytes
+                        // Fix ProGuard stale descriptor ()[LGame$ItemFeed; -> ()[Lcom/gameloft/android/GAND/GloftLCEF/S800x480/x;
+                        def patOut = new ByteArrayOutputStream()
+                        new DataOutputStream(patOut).with { writeByte(1); writeUTF('()[LGame$ItemFeed;') }
+                        byte[] pat = patOut.toByteArray()
+                        def replOut = new ByteArrayOutputStream()
+                        new DataOutputStream(replOut).with { writeByte(1); writeUTF('()[Lcom/gameloft/android/GAND/GloftLCEF/S800x480/x;') }
+                        byte[] repl = replOut.toByteArray()
+                        int idx = -1
+                        for (int i = 0; i <= bytes.length - pat.length; i++) {
+                            boolean match = true
+                            for (int j = 0; j < pat.length; j++) {
+                                if (bytes[i + j] != pat[j]) { match = false; break }
+                            }
+                            if (match) { idx = i; break }
+                        }
+                        if (idx >= 0) {
+                            def bos = new ByteArrayOutputStream(bytes.length + 64)
+                            bos.write(bytes, 0, idx)
+                            bos.write(repl, 0, repl.length)
+                            bos.write(bytes, idx + pat.length, bytes.length - idx - pat.length)
+                            bytes = bos.toByteArray()
+                        }
+                        // Set JVM class version to 49.0 (Java 5) so HotSpot uses inference verification without StackMapTable
+                        if (bytes.length > 8) {
+                            bytes[4] = 0
+                            bytes[5] = 0
+                            bytes[6] = 0
+                            bytes[7] = 49
+                        }
+                        def outEntry = new java.util.zip.ZipEntry(name)
+                        zout.putNextEntry(outEntry)
+                        zout.write(bytes)
+                        zout.closeEntry()
+                    }
+                }
+            }
+        }
+    }
+}
+
+dependencies {
+    dexTools 'de.femtopedia.dex2jar:dex-tools:2.4.39'
+    decompilerTools 'org.vineflower:vineflower:1.12.0'
+
+    implementation files(extractCoreJar)
+
+    implementation platform("org.lwjgl:lwjgl-bom:${lwjglVersion}")
+    implementation 'org.lwjgl:lwjgl'
+    implementation 'org.lwjgl:lwjgl-glfw'
+    implementation 'org.lwjgl:lwjgl-opengl'
+    implementation 'org.lwjgl:lwjgl-openal'
+    implementation 'org.lwjgl:lwjgl-stb'
+
+    runtimeOnly "org.lwjgl:lwjgl::${lwjglNatives}"
+    runtimeOnly "org.lwjgl:lwjgl-glfw::${lwjglNatives}"
+    runtimeOnly "org.lwjgl:lwjgl-opengl::${lwjglNatives}"
+    runtimeOnly "org.lwjgl:lwjgl-openal::${lwjglNatives}"
+    runtimeOnly "org.lwjgl:lwjgl-stb::${lwjglNatives}"
+}
+
+application {
+    mainClass = 'lbc.pc.Main'
+    applicationDefaultJvmArgs = [
+        '-Dfile.encoding=UTF-8',
+        '-Xmx512m',
+        '-Xverify:none'
+    ]
+}
+
+tasks.named('installDist') {
+    dependsOn extractApk
+}
+
+tasks.named('run', JavaExec) {
+    dependsOn extractApk
+    workingDir = projectDir
+    jvmArgs '-Xverify:none'
+    System.properties.each { k, v ->
+        if (k.toString().startsWith('lbc.')) {
+            systemProperty(k.toString(), v.toString())
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
