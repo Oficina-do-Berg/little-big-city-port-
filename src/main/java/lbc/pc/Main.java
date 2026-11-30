@@ -33,7 +33,9 @@ public final class Main {
     private static volatile boolean pauseOnAltTab = false;
 
     public static void main(String[] args) {
+        parseLauncherArgs(args);
         configureSystemProperties();
+        configureLauncherLoggingIfNeeded();
         AudioEngine.init();
 
         GLFWErrorCallback.createPrint(System.err).set();
@@ -239,6 +241,67 @@ public final class Main {
         GLFW.glfwDestroyWindow(window);
         GLFW.glfwTerminate();
         System.exit(0);
+    }
+
+    private static void parseLauncherArgs(String[] args) {
+        if (args == null) return;
+        for (int i = 0; i < args.length; i++) {
+            String arg = args[i];
+            if ("--skip-launcher".equals(arg)) {
+                System.setProperty("lbc.skipLauncher", "true");
+            } else if ("--data".equals(arg) && i + 1 < args.length) {
+                System.setProperty("lbc.data", args[++i]);
+            } else if (arg.startsWith("--data=")) {
+                String val = arg.substring("--data=".length()).trim();
+                if (!val.isEmpty()) {
+                    System.setProperty("lbc.data", val);
+                }
+            }
+        }
+    }
+
+    private static void configureLauncherLoggingIfNeeded() {
+        boolean underLauncher = "1".equals(System.getenv("RECOMPLAUNCHER"))
+                || System.getProperty("lbc.data") != null
+                || (System.getenv("RECOMPLAUNCHER_DATA") != null && !System.getenv("RECOMPLAUNCHER_DATA").isBlank());
+        if (!underLauncher) {
+            return;
+        }
+        try {
+            Files.createDirectories(ProjectPaths.LOGS_DIR);
+            Path logFile = ProjectPaths.LOGS_DIR.resolve("little-big-city.log");
+            Path prevLog = ProjectPaths.LOGS_DIR.resolve("little-big-city.prev.log");
+            if (Files.exists(logFile)) {
+                Files.move(logFile, prevLog, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+            java.io.PrintStream fileOut = new java.io.PrintStream(
+                    Files.newOutputStream(logFile), true, java.nio.charset.StandardCharsets.UTF_8);
+            java.io.PrintStream origErr = System.err;
+            System.setErr(new java.io.PrintStream(new java.io.OutputStream() {
+                @Override
+                public void write(int b) {
+                    origErr.write(b);
+                    fileOut.write(b);
+                }
+
+                @Override
+                public void write(byte[] b, int off, int len) {
+                    origErr.write(b, off, len);
+                    fileOut.write(b, off, len);
+                }
+
+                @Override
+                public void flush() {
+                    origErr.flush();
+                    fileOut.flush();
+                }
+            }, true, java.nio.charset.StandardCharsets.UTF_8));
+            Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+                System.err.println("[LBC-PC] Uncaught exception on thread " + t.getName() + ":");
+                e.printStackTrace(System.err);
+            });
+        } catch (Throwable ignored) {
+        }
     }
 
     private static void configureSystemProperties() {

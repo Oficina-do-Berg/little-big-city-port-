@@ -1026,7 +1026,10 @@ public final class StartupScreen {
     public static boolean showAndWait(long window, WindowControlBridge windowBridge) {
         LauncherConfig cfg = loadConfig();
         activeUiLangIdx = cfg.uiLangIdx;
-        if (Boolean.getBoolean("lbc.skipLauncher")) {
+        if ("bigpicture".equalsIgnoreCase(System.getenv("RECOMPLAUNCHER_MODE"))) {
+            cfg.displayMode = 2; // Open directly in Fullscreen when launched from Big Picture mode
+        }
+        if (Boolean.getBoolean("lbc.skipLauncher") || "1".equals(System.getenv("RECOMPLAUNCHER"))) {
             applyConfigToEngine(cfg, windowBridge, false);
             return true;
         }

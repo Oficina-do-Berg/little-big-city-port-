@@ -8,10 +8,12 @@ import java.util.stream.Stream;
 
 public final class ProjectPaths {
     public static final Path ROOT_DIR = resolveRoot();
-    public static final Path RESOURCES_DIR = ROOT_DIR.resolve("game-resources");
+    public static final Path DATA_DIR = resolveDataDir();
+    public static final Path RESOURCES_DIR = resolveResourcesDir();
     public static final Path ASSETS_DIR = RESOURCES_DIR.resolve("assets");
     public static final Path RAW_DIR = RESOURCES_DIR.resolve("res").resolve("raw");
-    public static final Path SAVES_DIR = ROOT_DIR.resolve("saves");
+    public static final Path SAVES_DIR = DATA_DIR.resolve("saves");
+    public static final Path LOGS_DIR = DATA_DIR.resolve("logs");
 
     private static final String OS_LOWER = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
     private static final boolean IS_WINDOWS = OS_LOWER.contains("win");
@@ -110,5 +112,33 @@ public final class ProjectPaths {
             return Paths.get(override).toAbsolutePath().normalize();
         }
         return Paths.get(System.getProperty("user.dir", ".")).toAbsolutePath().normalize();
+    }
+
+    /**
+     * Resolves the writable data directory (saves, config, logs, and prepared game resources).
+     * Priority: -Dlbc.data (from --data) > RECOMPLAUNCHER_DATA env var > ROOT_DIR (standalone default).
+     */
+    private static Path resolveDataDir() {
+        String prop = System.getProperty("lbc.data");
+        if (prop != null && !prop.isBlank()) {
+            return Paths.get(prop).toAbsolutePath().normalize();
+        }
+        String env = System.getenv("RECOMPLAUNCHER_DATA");
+        if (env != null && !env.isBlank()) {
+            return Paths.get(env).toAbsolutePath().normalize();
+        }
+        return ROOT_DIR;
+    }
+
+    private static Path resolveResourcesDir() {
+        Path dataRes = DATA_DIR.resolve("game-resources");
+        if (!DATA_DIR.equals(ROOT_DIR) && Files.exists(dataRes)) {
+            return dataRes;
+        }
+        Path rootRes = ROOT_DIR.resolve("game-resources");
+        if (Files.exists(rootRes)) {
+            return rootRes;
+        }
+        return dataRes;
     }
 }
