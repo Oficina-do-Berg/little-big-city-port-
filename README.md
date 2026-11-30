@@ -13,7 +13,9 @@
 [![FPS](https://img.shields.io/badge/Frame%20Rate-Native%20Hz%20%2F%20240%20FPS-16A34A?style=for-the-badge)](#)
 [![By](https://img.shields.io/badge/GitHub-Oficina--do--Berg-181717?style=for-the-badge&logo=github)](https://github.com/Oficina-do-Berg)
 
-<br/>
+<p>
+  <a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+</p>
 
 ### Select Your Language / Escolha seu Idioma / Elige tu Idioma
 

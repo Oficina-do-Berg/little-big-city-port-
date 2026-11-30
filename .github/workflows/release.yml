@@ -1,0 +1,74 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determine release tag
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ github.event.inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Assemble clean BYO-APK release packages (with recomplauncher.json at top level)
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          mkdir -p dist stage
+          cp -r \
+            recomplauncher.json \
+            "Play Little Big City PC.bat" \
+            "Jogar Little Big City PC.bat" \
+            "Play Little Big City.command" \
+            play.sh \
+            gradlew \
+            gradlew.bat \
+            gradle \
+            build.gradle \
+            settings.gradle \
+            scripts \
+            src \
+            README.md \
+            LICENSE \
+            stage/
+
+          chmod +x stage/gradlew stage/play.sh "stage/Play Little Big City.command"
+
+          (cd stage && zip -rq "../dist/LittleBigCity-PC-${TAG}-Windows-x64.zip" .)
+          (cd stage && tar -czf "../dist/LittleBigCity-PC-${TAG}-Linux-x64.tar.gz" .)
+          (cd stage && zip -rq "../dist/LittleBigCity-PC-${TAG}-macOS-arm64.zip" .)
+          (cd stage && zip -rq "../dist/LittleBigCity-PC-${TAG}-macOS-x64.zip" .)
+
+          ls -lh dist/
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          files: |
+            dist/LittleBigCity-PC-${{ steps.meta.outputs.tag }}-Windows-x64.zip
+            dist/LittleBigCity-PC-${{ steps.meta.outputs.tag }}-Linux-x64.tar.gz
+            dist/LittleBigCity-PC-${{ steps.meta.outputs.tag }}-macOS-arm64.zip
+            dist/LittleBigCity-PC-${{ steps.meta.outputs.tag }}-macOS-x64.zip

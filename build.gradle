@@ -70,9 +70,12 @@ def resolveSourceApk = { ->
 
 def extractApk = tasks.register('extractApk') {
     description = 'Automatically extracts classes.dex and game-resources/ from the user-provided Little Big City APK'
+    def resBaseDir = project.hasProperty('lbcData') && !project.property('lbcData').toString().trim().isEmpty()
+        ? new File(project.property('lbcData').toString().trim(), 'game-resources')
+        : file('game-resources')
     def dexOut = file('tools/classes.dex')
-    def markerAsset = file('game-resources/assets/800x480/0')
-    def markerIcon = file('game-resources/res/drawable-xhdpi/icon.png')
+    def markerAsset = new File(resBaseDir, 'assets/800x480/0')
+    def markerIcon = new File(resBaseDir, 'res/drawable-xhdpi/icon.png')
 
     onlyIf {
         !dexOut.isFile() || !markerAsset.isFile() || !markerIcon.isFile()
@@ -95,8 +98,7 @@ def extractApk = tasks.register('extractApk') {
 
         println "[LBC-PC] Extracting game assets & bytecode from: ${apkFile.name}"
         dexOut.parentFile.mkdirs()
-        def resRoot = file('game-resources')
-        resRoot.mkdirs()
+        resBaseDir.mkdirs()
 
         boolean foundDex = false
         boolean found800x480 = false
@@ -110,7 +112,7 @@ def extractApk = tasks.register('extractApk') {
                     dexOut.withOutputStream { out -> out << zip.getInputStream(entry) }
                 } else if (name.startsWith('assets/') || name.startsWith('res/')) {
                     if (name == 'assets/800x480/0') found800x480 = true
-                    def target = new File(resRoot, name)
+                    def target = new File(resBaseDir, name)
                     target.parentFile.mkdirs()
                     target.withOutputStream { out -> out << zip.getInputStream(entry) }
                 }
@@ -246,4 +248,27 @@ tasks.named('run', JavaExec) {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+}
+
+tasks.register('packageRecompRelease', Zip) {
+    description = 'Packages a clean BYO-APK release archive with recomplauncher.json at top level (zero copyrighted assets)'
+    archiveBaseName = 'LittleBigCity-PC'
+    destinationDirectory = layout.buildDirectory.dir('recomp-releases')
+
+    from(projectDir) {
+        include 'recomplauncher.json'
+        include 'Play Little Big City PC.bat'
+        include 'Jogar Little Big City PC.bat'
+        include 'Play Little Big City.command'
+        include 'play.sh'
+        include 'gradlew'
+        include 'gradlew.bat'
+        include 'gradle/**'
+        include 'build.gradle'
+        include 'settings.gradle'
+        include 'scripts/**'
+        include 'src/**'
+        include 'README.md'
+        include 'LICENSE'
+    }
 }

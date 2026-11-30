@@ -1,0 +1,490 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Little Big City — Native PC Port",
+  "repo": "Oficina-do-Berg/little-big-city-port-",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your copy of Little Big City for Android v4.0.8 HD S800x480 (.apk, com.gameloft.android.GAND.GloftLCEF).",
+      "role": "game",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "apk"
+          ]
+        }
+      ]
+    }
+  ],
+  "prepare": {
+    "program": [
+      "Play Little Big City PC.bat",
+      "play.sh"
+    ],
+    "args": [
+      "--prepare",
+      "--game",
+      "{input:game}",
+      "--data",
+      "{data}"
+    ],
+    "label": "Extracting APK assets and building native runtime",
+    "done": [
+      "{data}/game-resources/assets/800x480/0",
+      "{data}/runtime/lib/lbc-core.jar"
+    ]
+  },
+  "start": {
+    "program": [
+      "Play Little Big City PC.bat",
+      "play.sh"
+    ],
+    "args": [
+      "--data",
+      "{data}",
+      "--skip-launcher"
+    ]
+  },
+  "config": [
+    {
+      "id": "main",
+      "format": "ini",
+      "file": [
+        {
+          "path": "{data}/saves/pc-launcher.properties"
+        }
+      ]
+    }
+  ],
+  "saves": [
+    "{data}/saves"
+  ],
+  "folders": {
+    "saves": [
+      {
+        "path": "{data}/saves"
+      }
+    ],
+    "logs": [
+      {
+        "path": "{data}/logs"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": "open-saves",
+      "label": "Saves & Settings",
+      "help": "Opens your local city saves and PC launcher configuration.",
+      "open": "saves"
+    },
+    {
+      "id": "open-logs",
+      "label": "Logs",
+      "help": "Opens the runtime log folder for troubleshooting.",
+      "open": "logs"
+    }
+  ],
+  "looks": {
+    "graphics": "opengl",
+    "lines": 480
+  },
+  "system": {
+    "windows": {
+      "version": "10",
+      "graphics": {
+        "opengl": "2.1"
+      }
+    },
+    "linux": {
+      "graphics": {
+        "opengl": "2.1"
+      }
+    },
+    "macos": {
+      "version": "12",
+      "graphics": {
+        "opengl": "2.1"
+      }
+    }
+  },
+  "exit_codes": {
+    "10": "Java 21 (JDK 21) was not found. Install Eclipse Temurin JDK 21 and run setup again.",
+    "11": "The selected file is not a valid Little Big City Android v4.0.8 (800x480) APK.",
+    "12": "Failed to extract the APK or build the native runtime. Open the Logs folder or check the setup output for details."
+  },
+  "settings": [
+    {
+      "id": "display_mode",
+      "label": "Display Mode",
+      "group": "Video",
+      "help": "Choose windowed, maximized, or fullscreen display. Big Picture mode opens fullscreen automatically.",
+      "choices": [
+        {
+          "label": "Windowed",
+          "set": {
+            "displayMode": "0"
+          }
+        },
+        {
+          "label": "Maximized",
+          "set": {
+            "displayMode": "1"
+          }
+        },
+        {
+          "label": "Fullscreen",
+          "set": {
+            "displayMode": "2"
+          }
+        }
+      ],
+      "defaults": {
+        "displayMode": "0"
+      }
+    },
+    {
+      "id": "window_resolution",
+      "label": "Window Size",
+      "group": "Video",
+      "help": "Initial window dimensions when running in Windowed mode.",
+      "when": {
+        "displayMode": "0"
+      },
+      "choices": [
+        {
+          "label": "800 x 480",
+          "set": {
+            "resolutionIdx": "0"
+          }
+        },
+        {
+          "label": "1024 x 576",
+          "set": {
+            "resolutionIdx": "1"
+          }
+        },
+        {
+          "label": "1200 x 720",
+          "set": {
+            "resolutionIdx": "2"
+          }
+        },
+        {
+          "label": "1280 x 720",
+          "set": {
+            "resolutionIdx": "3"
+          }
+        },
+        {
+          "label": "1600 x 900",
+          "set": {
+            "resolutionIdx": "4"
+          }
+        },
+        {
+          "label": "1920 x 1080",
+          "set": {
+            "resolutionIdx": "5"
+          }
+        }
+      ],
+      "defaults": {
+        "resolutionIdx": "3"
+      }
+    },
+    {
+      "id": "aspect_ratio",
+      "label": "Aspect Ratio",
+      "group": "Video",
+      "help": "Adaptive Widescreen expands the city viewport with 1:1 square pixels and zero stretching.",
+      "choices": [
+        {
+          "label": "Adaptive Widescreen",
+          "set": {
+            "aspectIdx": "0"
+          }
+        },
+        {
+          "label": "Classic 5:3",
+          "set": {
+            "aspectIdx": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "aspectIdx": "0"
+      }
+    },
+    {
+      "id": "hd_upscaler",
+      "label": "HD Upscaler",
+      "group": "Video",
+      "help": "Real-time GPU sprite shader. You can also cycle modes in-game with F4.",
+      "choices": [
+        {
+          "label": "HD Remaster (xBR + AA)",
+          "set": {
+            "hdGraphicsIdx": "0"
+          }
+        },
+        {
+          "label": "HD Crisp (AA)",
+          "set": {
+            "hdGraphicsIdx": "1"
+          }
+        },
+        {
+          "label": "Original (2012)",
+          "set": {
+            "hdGraphicsIdx": "2"
+          }
+        }
+      ],
+      "defaults": {
+        "hdGraphicsIdx": "0"
+      }
+    },
+    {
+      "id": "frame_rate",
+      "label": "Frame Rate",
+      "group": "Video",
+      "help": "Unlocks the original 25 FPS mobile cap with real-time velocity compensation for clouds, traffic, and pedestrians.",
+      "choices": [
+        {
+          "label": "Native VSync",
+          "set": {
+            "fpsModeIdx": "0"
+          }
+        },
+        {
+          "label": "Turbo 240 FPS",
+          "set": {
+            "fpsModeIdx": "1"
+          }
+        },
+        {
+          "label": "Original 25 FPS",
+          "set": {
+            "fpsModeIdx": "2"
+          }
+        }
+      ],
+      "defaults": {
+        "fpsModeIdx": "0"
+      }
+    },
+    {
+      "id": "fps_counter",
+      "label": "FPS Counter",
+      "group": "Video",
+      "help": "Shows the live frame rate overlay on screen (also toggled with F9).",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "showFpsOverlay": "false"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "showFpsOverlay": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "showFpsOverlay": "false"
+      }
+    },
+    {
+      "id": "game_language",
+      "label": "Game Language",
+      "group": "Gameplay & Audio",
+      "help": "Selects any of the 11 official in-game language packs.",
+      "choices": [
+        {
+          "label": "English",
+          "set": {
+            "languageIdx": "1"
+          }
+        },
+        {
+          "label": "Português (Brasil)",
+          "set": {
+            "languageIdx": "0"
+          }
+        },
+        {
+          "label": "Español (LATAM)",
+          "set": {
+            "languageIdx": "2"
+          }
+        },
+        {
+          "label": "Español (España)",
+          "set": {
+            "languageIdx": "3"
+          }
+        },
+        {
+          "label": "Français",
+          "set": {
+            "languageIdx": "4"
+          }
+        },
+        {
+          "label": "Deutsch",
+          "set": {
+            "languageIdx": "5"
+          }
+        },
+        {
+          "label": "Italiano",
+          "set": {
+            "languageIdx": "6"
+          }
+        },
+        {
+          "label": "Polski",
+          "set": {
+            "languageIdx": "7"
+          }
+        },
+        {
+          "label": "Русский",
+          "set": {
+            "languageIdx": "8"
+          }
+        },
+        {
+          "label": "Türkçe",
+          "set": {
+            "languageIdx": "9"
+          }
+        },
+        {
+          "label": "Tiếng Việt",
+          "set": {
+            "languageIdx": "10"
+          }
+        }
+      ],
+      "defaults": {
+        "languageIdx": "1"
+      }
+    },
+    {
+      "id": "master_volume",
+      "label": "Master Volume",
+      "group": "Gameplay & Audio",
+      "help": "Overall volume for music and sound effects.",
+      "choices": [
+        {
+          "label": "Mute",
+          "set": {
+            "volumeIdx": "0"
+          }
+        },
+        {
+          "label": "25%",
+          "set": {
+            "volumeIdx": "1"
+          }
+        },
+        {
+          "label": "50%",
+          "set": {
+            "volumeIdx": "2"
+          }
+        },
+        {
+          "label": "75%",
+          "set": {
+            "volumeIdx": "3"
+          }
+        },
+        {
+          "label": "100%",
+          "set": {
+            "volumeIdx": "4"
+          }
+        }
+      ],
+      "defaults": {
+        "volumeIdx": "4"
+      }
+    },
+    {
+      "id": "hud_assists",
+      "label": "Optional HUD Assists",
+      "group": "Gameplay & Audio",
+      "help": "Enables or hides the optional Auto-Collect, Infinite Energy, and Time-Skip buttons.",
+      "choices": [
+        {
+          "label": "Enabled",
+          "set": {
+            "assistButtonsEnabled": "true"
+          }
+        },
+        {
+          "label": "Disabled (Classic)",
+          "set": {
+            "assistButtonsEnabled": "false"
+          }
+        }
+      ],
+      "defaults": {
+        "assistButtonsEnabled": "true"
+      }
+    },
+    {
+      "id": "mute_background",
+      "label": "Mute When Unfocused",
+      "group": "Gameplay & Audio",
+      "help": "Automatically mutes game audio when you switch to another window.",
+      "choices": [
+        {
+          "label": "On",
+          "set": {
+            "muteOnAltTab": "true"
+          }
+        },
+        {
+          "label": "Off",
+          "set": {
+            "muteOnAltTab": "false"
+          }
+        }
+      ],
+      "defaults": {
+        "muteOnAltTab": "true"
+      }
+    },
+    {
+      "id": "pause_background",
+      "label": "Background Simulation",
+      "group": "Gameplay & Audio",
+      "help": "Keep your city running while unfocused, or pause simulation on Alt+Tab.",
+      "choices": [
+        {
+          "label": "Keep Running",
+          "set": {
+            "pauseOnAltTab": "false"
+          }
+        },
+        {
+          "label": "Pause on Alt+Tab",
+          "set": {
+            "pauseOnAltTab": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "pauseOnAltTab": "false"
+      }
+    }
+  ]
+}

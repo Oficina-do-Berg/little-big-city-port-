@@ -54,6 +54,49 @@ else
     fi
 fi
 
+# Parse optional RecompLauncher / CLI flags (--prepare, --game <apk>, --data <dir>, --skip-launcher)
+IS_PREPARE=0
+CLI_GAME_APK=""
+CLI_DATA_DIR="${RECOMPLAUNCHER_DATA:-}"
+CLI_SKIP_LAUNCHER=0
+EXTRA_MAIN_ARGS=()
+if [ "${RECOMPLAUNCHER:-0}" = "1" ]; then
+    CLI_SKIP_LAUNCHER=1
+fi
+
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --prepare)
+            IS_PREPARE=1
+            shift
+            ;;
+        --skip-launcher)
+            CLI_SKIP_LAUNCHER=1
+            shift
+            ;;
+        --game)
+            CLI_GAME_APK="${2:-}"
+            shift 2
+            ;;
+        --game=*)
+            CLI_GAME_APK="${1#--game=}"
+            shift
+            ;;
+        --data)
+            CLI_DATA_DIR="${2:-}"
+            shift 2
+            ;;
+        --data=*)
+            CLI_DATA_DIR="${1#--data=}"
+            shift
+            ;;
+        *)
+            EXTRA_MAIN_ARGS+=("$1")
+            shift
+            ;;
+    esac
+done
+
 # Detect system language (PT / ES / EN)
 RAW_LANG="${LC_ALL:-${LC_MESSAGES:-${LANG:-en}}}"
 RAW_LANG_LOWER="$(printf '%s' "$RAW_LANG" | tr '[:upper:]' '[:lower:]')"
@@ -161,18 +204,98 @@ find_java21_home() {
 }
 
 has_expected_natives() {
-    compgen -G "$ROOT_DIR/build/install/little-big-city-pc/lib/*${EXPECTED_NATIVES}.jar" >/dev/null 2>&1
+    local lib_dir="${1:-$ROOT_DIR/build/install/little-big-city-pc/lib}"
+    compgen -G "$lib_dir/*${EXPECTED_NATIVES}.jar" >/dev/null 2>&1
 }
+
+# ==============================================================================
+# RECOMPLAUNCHER WINDOWLESS PREPARE MODE (--prepare --game <apk> --data <dir>)
+# ==============================================================================
+if [ "$IS_PREPARE" -eq 1 ]; then
+    TARGET_DATA="${CLI_DATA_DIR:-$ROOT_DIR}"
+    printf 'progress 0.05 Checking Java 21 runtime\n'
+    FOUND_JH="$(find_java21_home || true)"
+    if [ -z "$FOUND_JH" ]; then
+        printf '[ERROR] Java 21 (JDK 21) was not found. Install Eclipse Temurin JDK 21 and run setup again.\n' >&2
+        exit 10
+    fi
+    export JAVA_HOME="$FOUND_JH"
+    export PATH="$JAVA_HOME/bin:$PATH"
+
+    printf 'progress 0.15 Validating Little Big City APK (v4.0.8 S800x480)\n'
+    if [ -z "$CLI_GAME_APK" ] || [ ! -f "$CLI_GAME_APK" ]; then
+        printf '[ERROR] Missing APK path.\n' >&2
+        exit 11
+    fi
+    LISTING=""
+    if command -v unzip >/dev/null 2>&1; then
+        LISTING="$(unzip -Z1 "$CLI_GAME_APK" 2>/dev/null || true)"
+    elif command -v python3 >/dev/null 2>&1; then
+        LISTING="$(python3 -c 'import sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); print("\n".join(z.namelist()))' "$CLI_GAME_APK" 2>/dev/null || true)"
+    elif [ -x "$JAVA_HOME/bin/jar" ]; then
+        LISTING="$("$JAVA_HOME/bin/jar" tf "$CLI_GAME_APK" 2>/dev/null || true)"
+    fi
+    if ! (printf '%s\n' "$LISTING" | grep -qx "classes.dex" && printf '%s\n' "$LISTING" | grep -qx "assets/800x480/0"); then
+        printf '[ERROR] The selected file is not a valid Little Big City Android v4.0.8 (800x480) APK.\n' >&2
+        exit 11
+    fi
+
+    mkdir -p "$TARGET_DATA"
+    printf 'progress 0.30 Extracting game assets and compiling native engine\n'
+    chmod +x "$ROOT_DIR/gradlew" 2>/dev/null || true
+    if ! "$ROOT_DIR/gradlew" --no-daemon installDist "-PlbcApk=$CLI_GAME_APK" "-PlbcData=$TARGET_DATA"; then
+        printf '[ERROR] Gradle build failed during preparation.\n' >&2
+        exit 12
+    fi
+
+    printf 'progress 0.88 Installing native runtime into data folder\n'
+    SRC_LIB="$ROOT_DIR/build/install/little-big-city-pc/lib"
+    DST_LIB="$TARGET_DATA/runtime/lib"
+    if [ ! -f "$SRC_LIB/lbc-core.jar" ]; then
+        printf '[ERROR] Built runtime jars were not found in %s.\n' "$SRC_LIB" >&2
+        exit 12
+    fi
+    rm -rf "$DST_LIB"
+    mkdir -p "$DST_LIB"
+    cp -f "$SRC_LIB"/* "$DST_LIB"/
+
+    printf 'progress 1.00 Ready to play\n'
+    exit 0
+fi
 
 # ==============================================================================
 # FAST PATH: Instant Launch (< 0.1s) when already extracted & built for this OS!
 # ==============================================================================
+if [ -n "$CLI_DATA_DIR" ] \
+   && [ -f "$CLI_DATA_DIR/runtime/lib/lbc-core.jar" ] \
+   && [ -f "$CLI_DATA_DIR/game-resources/assets/800x480/0" ] \
+   && has_expected_natives "$CLI_DATA_DIR/runtime/lib"; then
+    FOUND_JH="$(find_java21_home || true)"
+    if [ -n "$FOUND_JH" ]; then
+        MAIN_ARGS=("--data" "$CLI_DATA_DIR")
+        [ "$CLI_SKIP_LAUNCHER" -eq 1 ] && MAIN_ARGS+=("--skip-launcher")
+        if [ "${#EXTRA_MAIN_ARGS[@]}" -gt 0 ]; then
+            MAIN_ARGS+=("${EXTRA_MAIN_ARGS[@]}")
+        fi
+        exec "$FOUND_JH/bin/java" "${JVM_ARGS[@]}" -cp "$CLI_DATA_DIR/runtime/lib/*" lbc.pc.Main "${MAIN_ARGS[@]}"
+    elif [ "${RECOMPLAUNCHER:-0}" = "1" ]; then
+        printf '[ERROR] Java 21 (JDK 21) was not found.\n' >&2
+        exit 10
+    fi
+fi
+
 if [ -f "$ROOT_DIR/build/install/little-big-city-pc/lib/lbc-core.jar" ] \
    && [ -f "$ROOT_DIR/game-resources/assets/800x480/0" ] \
    && has_expected_natives; then
     FOUND_JH="$(find_java21_home || true)"
     if [ -n "$FOUND_JH" ]; then
-        exec "$FOUND_JH/bin/java" "${JVM_ARGS[@]}" -cp "$ROOT_DIR/build/install/little-big-city-pc/lib/*" lbc.pc.Main
+        MAIN_ARGS=()
+        [ -n "$CLI_DATA_DIR" ] && MAIN_ARGS+=("--data" "$CLI_DATA_DIR")
+        [ "$CLI_SKIP_LAUNCHER" -eq 1 ] && MAIN_ARGS+=("--skip-launcher")
+        if [ "${#EXTRA_MAIN_ARGS[@]}" -gt 0 ]; then
+            MAIN_ARGS+=("${EXTRA_MAIN_ARGS[@]}")
+        fi
+        exec "$FOUND_JH/bin/java" "${JVM_ARGS[@]}" -cp "$ROOT_DIR/build/install/little-big-city-pc/lib/*" lbc.pc.Main "${MAIN_ARGS[@]}"
     fi
 fi
 
